@@ -2,7 +2,7 @@
 import React, { useState, useMemo } from 'react';
 import { Employee, ValidationState } from '../types';
 import { 
-  Users, ShieldCheck, Printer, Building2, Search, Landmark, CreditCard, Hash
+  Users, ShieldCheck, Printer, Building2, Search, Landmark, CreditCard, Hash, Globe
 } from 'lucide-react';
 
 interface Props {
@@ -39,7 +39,8 @@ const ReportView: React.FC<Props> = ({ data, validation }) => {
     return regionalEmployees.filter(emp => 
       emp["NAME (ENG)"].toLowerCase().includes(s) || 
       emp["EMP#"].toString().includes(s) || 
-      emp["ID#"].toString().includes(s)
+      emp["ID#"]?.toString().includes(s) ||
+      emp["NATIONALITY"]?.toLowerCase().includes(s)
     );
   }, [regionalEmployees, searchTerm]);
 
@@ -114,7 +115,7 @@ const ReportView: React.FC<Props> = ({ data, validation }) => {
             width: 100% !important;
             border-collapse: collapse !important;
             table-layout: fixed;
-            font-size: 6.8pt !important;
+            font-size: 6.5pt !important;
             border: 0.5pt solid #e2e8f0;
           }
           thead { display: table-header-group !important; }
@@ -187,7 +188,7 @@ const ReportView: React.FC<Props> = ({ data, validation }) => {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
             <input 
               type="text"
-              placeholder="Search ID, Name or Emp#..."
+              placeholder="Search ID, Name, Nat or Emp#..."
               className="w-full pl-10 pr-4 py-2 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-teal-500 outline-none"
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
@@ -268,12 +269,13 @@ const ReportView: React.FC<Props> = ({ data, validation }) => {
               <table className="w-full">
                 <thead>
                   <tr>
-                    <th style={{ width: '8%' }}>Emp#</th>
-                    <th style={{ width: '25%' }}>Full Name</th>
-                    <th style={{ width: '15%' }}>Civil ID</th>
-                    <th style={{ width: '17%' }}>Position</th>
-                    <th style={{ width: '22%' }}>Location</th>
-                    <th style={{ width: '13%' }}>Company</th>
+                    <th style={{ width: '7%' }}>Emp#</th>
+                    <th style={{ width: '22%' }}>Full Name</th>
+                    <th style={{ width: '12%' }}>Nationality</th>
+                    <th style={{ width: '13%' }}>Civil ID</th>
+                    <th style={{ width: '15%' }}>Position</th>
+                    <th style={{ width: '21%' }}>Location</th>
+                    <th style={{ width: '10%' }}>Company</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -284,18 +286,19 @@ const ReportView: React.FC<Props> = ({ data, validation }) => {
                         {emp["NAME (ENG)"]}
                         <div className="no-print text-[5pt] text-slate-400 font-medium">{emp["NAME (AR)"]}</div>
                       </td>
+                      <td className="font-bold text-slate-600 text-[6pt] uppercase">{emp["NATIONALITY"]}</td>
                       <td className="font-mono text-teal-700 font-black tracking-tighter">
-                        {emp["ID#"] || "2364276069"}
+                        {emp["ID#"] || "N/A"}
                       </td>
                       <td>{emp["POSITION"]}</td>
                       <td className="font-medium text-slate-600">
                         {emp["LOCATION"] || "General Area"}
                       </td>
-                      <td className="font-bold text-slate-400 text-[6pt] uppercase">{emp["COMPANY"]}</td>
+                      <td className="font-bold text-slate-400 text-[5.5pt] uppercase">{emp["COMPANY"]}</td>
                     </tr>
                   )) : (
                     <tr>
-                      <td colSpan={6} className="text-center py-4 text-slate-400 font-bold italic text-[6pt]">No data available for {selectedRegion}.</td>
+                      <td colSpan={7} className="text-center py-4 text-slate-400 font-bold italic text-[6pt]">No data available for {selectedRegion}.</td>
                     </tr>
                   )}
                 </tbody>
