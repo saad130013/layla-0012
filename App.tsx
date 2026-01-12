@@ -15,15 +15,16 @@ const App: React.FC = () => {
   const handleDataLoaded = (loadedData: Employee[]) => {
     setData(loadedData);
     
-    const uniqueRegions = Array.from(new Set(loadedData.map(d => d.SourceSheet))).filter(Boolean);
+    // Using "Area" as the primary region column based on the image
+    const uniqueRegions = Array.from(new Set(loadedData.map(d => d.Area))).filter(Boolean);
     const regions: any[] = uniqueRegions.map((name, index) => ({
       id: index + 1,
       name
     }));
 
     const validationTable = uniqueRegions.map(name => {
-      const regionEmployees = loadedData.filter(d => d.SourceSheet === name);
-      const uniqueEmps = new Set(regionEmployees.map(d => d["EMP#"]));
+      const regionEmployees = loadedData.filter(d => d.Area === name);
+      const uniqueEmps = new Set(regionEmployees.map(d => d["EMP"]));
       return {
         name,
         count: uniqueEmps.size
@@ -31,9 +32,9 @@ const App: React.FC = () => {
     });
 
     const errors: string[] = [];
-    const invalidEmps = loadedData.filter(d => !d.SourceSheet);
+    const invalidEmps = loadedData.filter(d => !d.Area);
     if (invalidEmps.length > 0) {
-      errors.push(`تم رصد ${invalidEmps.length} موظف بدون منطقة تشغيلية معتمدة.`);
+      errors.push(`تم رصد ${invalidEmps.length} سجل بدون تحديد منطقة (Area).`);
     }
 
     setValidation({

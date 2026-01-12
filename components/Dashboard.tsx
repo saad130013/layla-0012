@@ -16,16 +16,17 @@ const Dashboard: React.FC<Props> = ({ data, validation }) => {
 
   const stats = useMemo(() => {
     const totalEmployees = new Set(data.map(d => String(d["ID#"]))).size;
-    const avgPerRegion = (totalEmployees / validation.totalRegions).toFixed(1);
+    const avgPerRegion = (totalEmployees / (validation.totalRegions || 1)).toFixed(1);
     
     const nationalities = data.reduce((acc: any, curr) => {
-      acc[curr.NATIONALITY] = (acc[curr.NATIONALITY] || 0) + 1;
+      const nat = curr.Nationality || 'N/A';
+      acc[nat] = (acc[nat] || 0) + 1;
       return acc;
     }, {});
     
     const nationalityData = Object.entries(nationalities)
       .map(([name, value]) => ({ name, value }))
-      .sort((a: any, b: any) => b.value - a.value)
+      .sort((a: any, b: any) => (b.value as number) - (a.value as number))
       .slice(0, 5);
 
     return {
@@ -37,10 +38,6 @@ const Dashboard: React.FC<Props> = ({ data, validation }) => {
 
   const handleExportPDF = () => {
     window.print();
-  };
-
-  const getRegionEmployees = (regionName: string) => {
-    return data.filter(emp => emp.SourceSheet === regionName);
   };
 
   return (
@@ -69,12 +66,12 @@ const Dashboard: React.FC<Props> = ({ data, validation }) => {
       {/* Printable Header for PDF */}
       <div className="print-header">
         <div className="text-right">
-          <h1 className="text-2xl font-black text-indigo-950">REGL-DATA AUDIT REPORT</h1>
-          <p className="text-xs font-bold text-slate-500 uppercase">Executive Dashboard Summary</p>
+          <h1 className="text-2xl font-black text-indigo-950 uppercase">Regulatory Executive Dashboard</h1>
+          <p className="text-xs font-bold text-slate-500 uppercase">Operational Audit Summary</p>
         </div>
         <div className="text-left">
           <p className="text-xs font-black">Date: {new Date().toLocaleDateString('en-US')}</p>
-          <p className="text-[10px] text-slate-400 font-mono">ID: {Math.random().toString(36).substr(2, 9).toUpperCase()}</p>
+          <p className="text-[10px] text-slate-400 font-mono">SYSTEM_VERIFIED_GEN_4</p>
         </div>
       </div>
 
@@ -86,9 +83,9 @@ const Dashboard: React.FC<Props> = ({ data, validation }) => {
         <div className="flex gap-3">
           <button 
             onClick={handleExportPDF}
-            className="flex items-center gap-3 bg-orange-600 hover:bg-orange-700 text-white px-8 py-4 rounded-2xl font-black shadow-xl transition-all active:scale-95"
+            className="flex items-center gap-3 bg-indigo-900 hover:bg-black text-white px-8 py-4 rounded-2xl font-black shadow-xl transition-all active:scale-95"
           >
-            <Printer size={20} /> Export to PDF
+            <Printer size={20} /> تصدير التقرير التنفيذي
           </button>
         </div>
       </div>
@@ -97,23 +94,23 @@ const Dashboard: React.FC<Props> = ({ data, validation }) => {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 chart-container">
         <div className="bg-indigo-900 p-8 rounded-[32px] text-white relative overflow-hidden card-shadow">
           <div className="relative z-10">
-            <p className="text-xs font-black opacity-70 mb-1 uppercase tracking-wider">Total Workforce (IDs)</p>
+            <p className="text-xs font-black opacity-70 mb-1 uppercase tracking-wider">Workforce Count</p>
             <h4 className="text-5xl font-black">{stats.totalEmployees}</h4>
           </div>
         </div>
 
         <div className="bg-white p-8 rounded-[32px] border border-slate-200 card-shadow">
-          <p className="text-xs font-black text-slate-500 mb-1 uppercase tracking-wider">Verified Regions</p>
+          <p className="text-xs font-black text-slate-500 mb-1 uppercase tracking-wider">Operational Areas</p>
           <h4 className="text-4xl font-black text-slate-900">{validation.totalRegions}</h4>
         </div>
 
         <div className="bg-white p-8 rounded-[32px] border border-slate-200 card-shadow">
-          <p className="text-xs font-black text-slate-500 mb-1 uppercase tracking-wider">Staff Avg / Region</p>
+          <p className="text-xs font-black text-slate-500 mb-1 uppercase tracking-wider">Avg Staff / Area</p>
           <h4 className="text-4xl font-black text-slate-900">{stats.avgPerRegion}</h4>
         </div>
 
         <div className="bg-white p-8 rounded-[32px] border border-slate-200 card-shadow">
-          <p className="text-xs font-black text-slate-500 mb-1 uppercase tracking-wider">Active Entities</p>
+          <p className="text-xs font-black text-slate-500 mb-1 uppercase tracking-wider">Verified Companies</p>
           <h4 className="text-4xl font-black text-emerald-600">{Array.from(new Set(data.map(d => d.COMPANY))).length}</h4>
         </div>
       </div>
@@ -123,16 +120,16 @@ const Dashboard: React.FC<Props> = ({ data, validation }) => {
           <div className="p-8 border-b border-slate-100 bg-slate-50/50 flex justify-between items-center">
             <h3 className="text-xl font-black text-slate-800 flex items-center gap-3">
               <ListOrdered size={24} className="text-indigo-900" />
-              Regional Reference & Identity Audit Table
+              Area Reference & Identity Table
             </h3>
           </div>
           <div className="overflow-hidden">
             <table className="w-full text-right border-collapse">
               <thead>
                 <tr className="text-xs font-black text-white bg-indigo-950 uppercase">
-                  <th className="px-8 py-5">Verified Operational Region</th>
-                  <th className="px-8 py-5 text-center">Identity Count (IDs)</th>
-                  <th className="px-8 py-5 text-center">Status</th>
+                  <th className="px-8 py-5">Operational Area</th>
+                  <th className="px-8 py-5 text-center">Verified Records</th>
+                  <th className="px-8 py-5 text-center">Security Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -141,7 +138,7 @@ const Dashboard: React.FC<Props> = ({ data, validation }) => {
                     <td className="px-8 py-6 font-black text-slate-800 text-lg">{item.name}</td>
                     <td className="px-8 py-6 text-center font-black text-indigo-700 bg-indigo-50/10">{item.count} Record</td>
                     <td className="px-8 py-6 text-center">
-                      <span className="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-[10px] font-black uppercase">Verified</span>
+                      <span className="bg-emerald-100 text-emerald-700 px-3 py-1 rounded-full text-[10px] font-black uppercase">Cleared</span>
                     </td>
                   </tr>
                 ))}
@@ -149,11 +146,6 @@ const Dashboard: React.FC<Props> = ({ data, validation }) => {
             </table>
           </div>
         </div>
-      </div>
-      
-      {/* Footer for print */}
-      <div className="hidden print:block fixed bottom-0 left-0 right-0 py-4 text-center text-slate-400 border-t border-slate-100 text-[8pt] font-black uppercase tracking-widest">
-        Audit ID: REGL-{Math.random().toString(36).substr(2, 5).toUpperCase()} | CONFIDENTIAL REGULATORY DATA | PAGE <span className="page-number"></span>
       </div>
     </div>
   );

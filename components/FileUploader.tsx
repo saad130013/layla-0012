@@ -30,11 +30,11 @@ const FileUploader: React.FC<Props> = ({ onDataLoaded }) => {
           const ws = wb.Sheets[wsname];
           const data = XLSX.utils.sheet_to_json(ws) as any[];
 
-          // Full column validation from the provided image
+          // Mandatory columns strictly matched to the provided header image
           const requiredColumns = [
-            "NAME (ENG)", "NAME (AR)", "G", "NATIONALITY", 
-            "ID#", "EMP#", "COMPANY", "POSITION", 
-            "MRN", "LOCATION", "SourceSheet"
+            "Area", "Category", "S No", "NAME (ENG)", "NAME (AR)", 
+            "G", "Nationality", "ID#", "EMP", "COMPANY", 
+            "POSITION", "MRN", "LOCATION"
           ];
 
           if (data.length > 0) {
@@ -74,18 +74,15 @@ const FileUploader: React.FC<Props> = ({ onDataLoaded }) => {
         
         <h2 className="text-3xl font-bold text-slate-800 mb-4 tracking-tight">مركز رفع البيانات الشامل</h2>
         <p className="text-slate-500 mb-8 max-w-lg mx-auto leading-relaxed font-medium">
-          يرجى رفع ملف Excel الذي يحتوي على الأعمدة الرقابية الـ 11 المعتمدة (ID#, EMP#, MRN, Nationality, etc).
+          يرجى رفع ملف Excel الذي يحتوي على الأعمدة الـ 13 المعتمدة في الصورة.
         </p>
 
         <div className="flex flex-wrap justify-center gap-2 mb-10 max-w-2xl mx-auto">
-          {["ID#", "EMP#", "MRN", "COMPANY", "NATIONALITY"].map(label => (
+          {["Area", "Category", "S No", "NAME (ENG)", "NAME (AR)", "G", "Nationality", "ID#", "EMP", "COMPANY", "POSITION", "MRN", "LOCATION"].map(label => (
             <span key={label} className="bg-slate-100 text-indigo-700 px-3 py-1.5 rounded-lg text-[10px] font-black border border-slate-200 shadow-sm">
               {label}
             </span>
           ))}
-          <span className="bg-indigo-600 text-white px-3 py-1.5 rounded-lg text-[10px] font-black border border-indigo-700 shadow-sm">
-            SourceSheet
-          </span>
         </div>
 
         {error && (
@@ -116,11 +113,11 @@ const FileUploader: React.FC<Props> = ({ onDataLoaded }) => {
           ) : (
             <FileSpreadsheet size={24} />
           )}
-          {loading ? 'جاري معالجة البيانات...' : 'اختيار ملف الإكسل'}
+          {loading ? 'جاري معالجة البيانات...' : 'اختيار ملف الإكسل المحدث'}
         </button>
         
         <p className="mt-8 text-[10px] text-slate-400 font-black uppercase tracking-[0.2em]">
-          Standardized Regulatory Data Processor v2.0
+          Strict Header Matching v5.0
         </p>
       </div>
     </div>

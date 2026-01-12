@@ -1,16 +1,18 @@
 
 export interface Employee {
+  "Area": string;
+  "Category": string;
+  "S No": string | number;
   "NAME (ENG)": string;
   "NAME (AR)": string;
   "G": string;
-  "NATIONALITY": string;
+  "Nationality": string;
   "ID#": string | number;
-  "EMP#": string | number;
+  "EMP": string | number;
   "COMPANY": string;
   "POSITION": string;
   "MRN": string | number;
   "LOCATION": string;
-  "SourceSheet": string;
 }
 
 export interface RegionReference {
